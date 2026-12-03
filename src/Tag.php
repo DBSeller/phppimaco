@@ -18,11 +18,16 @@ class Tag
     private $padding;
     private $marginLeft;
 
+    // Antes propriedades dinamicas (deprecated no PHP 8.2+); public preserva a visibilidade anterior.
+    public $tags;
+    public $ln;
+    public $align;
+
     /**
      * Tag constructor.
      * @param string|null $content
      */
-    public function __construct(string $content = null)
+    public function __construct(?string $content = null)
     {
         $this->tags = new \ArrayObject();
 
@@ -141,7 +146,7 @@ class Tag
      * @param string|null $fontSize
      * @return QrCode
      */
-    public function qrcode(string $content, string $label = null, string $fontSize = null)
+    public function qrcode(string $content, ?string $label = null, ?string $fontSize = null)
     {
         $qrcode = new QrCode($content);
 
@@ -150,7 +155,7 @@ class Tag
         }
 
         if ($fontSize) {
-            $qrcode->setLabelFontSize($fontSize);
+            $qrcode->setLabelFontSize((float) $fontSize);
         }
 
         $this->tags->append($qrcode);

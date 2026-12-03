@@ -2,7 +2,12 @@
 declare(strict_types = 1);
 namespace Proner\PhpPimaco\Tags;
 
+use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\Label\Font\OpenSans;
+use Endroid\QrCode\Label\Label;
+use Endroid\QrCode\Writer\PngWriter;
 
 class QrCode
 {
@@ -20,7 +25,7 @@ class QrCode
      * @param string $content
      * @param string|null $typeCode
      */
-    public function __construct(string $content, string $typeCode = null)
+    public function __construct(string $content, ?string $typeCode = null)
     {
         $this->content = $content;
         $this->labelFontSize = 12;
@@ -102,17 +107,29 @@ class QrCode
 
     /**
      * @return string
-     * @throws \Endroid\QrCode\Exception\InvalidWriterException
      */
     public function render()
     {
-        $qrcode = new \Endroid\QrCode\QrCode();
-        $qrcode->setErrorCorrectionLevel(ErrorCorrectionLevel::HIGH);
-        $qrcode->setEncoding('UTF-8');
-        $qrcode->setForegroundColor(array('r' => 0, 'g' => 0, 'b' => 0, 'a' => 0));
-        $qrcode->setBackgroundColor(array('r' => 255, 'g' => 255, 'b' => 255, 'a' => 0));
-        $qrcode->setWriterByName('png');
-        $qrcode->setText($this->content);
+        // endroid/qr-code 6.x: objeto imutavel montado de uma vez.
+        // "padding" (API 2.x) equivale a margem em volta do codigo.
+        $qrcode = new \Endroid\QrCode\QrCode(
+            $this->content,
+            new Encoding('UTF-8'),
+            ErrorCorrectionLevel::High,
+            !empty($this->size) ? (int) $this->size : 300,
+            !empty($this->padding) ? (int) $this->padding : 10,
+            \Endroid\QrCode\RoundBlockSizeMode::Margin,
+            new Color(0, 0, 0),
+            new Color(255, 255, 255)
+        );
+
+        $label = null;
+        if (!empty($this->label)) {
+            $fontSize = !empty($this->labelFontSize) ? (int) $this->labelFontSize : 16;
+            $label = new Label($this->label, new OpenSans($fontSize));
+        }
+
+        $dataUri = (new PngWriter())->write($qrcode, null, $label)->getDataUri();
 
         if ($this->br === null) {
             if ($this->align == 'left') {
@@ -126,28 +143,12 @@ class QrCode
             $styles[] = "margin: {$this->margin}";
         }
 
-        if (!empty($this->size)) {
-            $qrcode->setSize($this->size);
-        }
-
-        if (!empty($this->label)) {
-            $qrcode->setLabel($this->label);
-        }
-
-        if (!empty($this->labelFontSize)) {
-            $qrcode->setLabelFontSize($this->labelFontSize);
-        }
-
-        if (!empty($this->padding)) {
-            $qrcode->setPadding($this->padding);
-        }
-
         if (!empty($styles)) {
             $style = "style='".implode(";", $styles)."'";
         } else {
             $style = "";
         }
 
-        return "<img ".$style." src='{$qrcode->writeDataUri()}'>".$this->br;
+        return "<img ".$style." src='{$dataUri}'>".$this->br;
     }
 }

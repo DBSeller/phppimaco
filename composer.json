@@ -27,8 +27,8 @@
         "php": "^7.4 || ^8.0 || ^8.1 || ^8.2 || ^8.3 || ^8.4 || ^8.5",
         "ext-json": "*",
         "mpdf/mpdf": "^8.0",
-        "endroid/qr-code": "^2.5",
-        "picqer/php-barcode-generator": "^0.4"
+        "endroid/qr-code": "^6.0",
+        "picqer/php-barcode-generator": "^3.3"
     },
     "autoload-dev": {
         "psr-4": {
@@ -43,5 +43,5 @@
         "dbemfica/phppimaco": "self.version",
         "proner/phppimaco": "self.version"
     },
-    "version": "1.4.6"
+    "version": "1.5.0"
 }

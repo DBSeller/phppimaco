@@ -18,6 +18,9 @@ class Pimaco
     private $unit;
     private $marginTop;
     private $marginLeft;
+
+    // Antes propriedade dinamica (deprecated no PHP 8.2+); public preserva a visibilidade anterior.
+    public $pdf;
     private $marginRight;
     private $marginBottom;
     private $marginHeader;
@@ -32,7 +35,7 @@ class Pimaco
      * @param string $tempDir
      * @throws \Exception
      */
-    public function __construct(string $template, string $path_template = null, string $tempDir = null)
+    public function __construct(string $template, ?string $path_template = null, ?string $tempDir = null)
     {
         $this->path_template = dirname(__DIR__) . "/templates/";
         if (!empty($path_template)) {
@@ -161,7 +164,7 @@ class Pimaco
      * @param string|null $dest
      * @throws \Mpdf\MpdfException
      */
-    public function output(string $name = null, string $dest = null)
+    public function output(?string $name = null, ?string $dest = null)
     {
 //        var_dump($this->render());
 //        exit();
